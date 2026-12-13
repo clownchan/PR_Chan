@@ -2124,7 +2124,18 @@ html:has(.studio-view[open]){overflow:hidden}
   .night-hover-preview{transition:opacity .23s ease,scale .28s cubic-bezier(.22,1,.36,1),visibility .28s}
   .night-image-dialog[open]{animation:portfolio-media-open .25s cubic-bezier(.22,1,.36,1)}
   @keyframes portfolio-media-open{from{opacity:0;scale:.97}to{opacity:1;scale:1}}
-}</style></head><body><header class="top"><div class="brand">CHAN / GAME DESIGN</div><div class="topaside">INTERACTIVE PORTFOLIO</div></header><main class="site"><div class="track" id="track"><section aria-labelledby="hero-title" class="screen home-v1-page" id="home-screen"><div class="home-v1-hero">
+}</style><style>
+.document-preview{width:min(94vw,1180px);height:90dvh;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--portfolio-paper);color:var(--ink)}
+.document-preview[open]{display:flex;flex-direction:column;overflow:hidden}
+.document-preview::backdrop{background:#171612b8}
+.document-preview .preview-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.document-preview h2{margin:0;font-size:clamp(15px,2vw,20px);word-break:keep-all}
+.document-preview .preview-actions{display:flex;flex-wrap:wrap;gap:6px}
+.document-preview .preview-actions :is(a,button){display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:white;color:var(--ink);font:inherit;font-size:13px;text-decoration:none}
+.document-preview .preview-actions button{background:var(--accent)}
+.document-preview iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:white}
+html:has(.document-preview[open]){overflow:hidden}
+</style></head><body><header class="top"><div class="brand">CHAN / GAME DESIGN</div><div class="topaside">INTERACTIVE PORTFOLIO</div></header><main class="site"><div class="track" id="track"><section aria-labelledby="hero-title" class="screen home-v1-page" id="home-screen"><div class="home-v1-hero">
 <div class="container">
 <div class="hero-content">
 <div class="eyebrow reveal">Game Design PORTFOLIO</div>
@@ -3111,6 +3122,43 @@ document.querySelectorAll('.playing-covers').forEach(stage => {
   belowViewport.forEach(element => {
     element.classList.add('portfolio-scroll-pending');
     observer.observe(element);
+  });
+})();
+</script><dialog class="document-preview" aria-labelledby="document-preview-title">
+  <div class="preview-header">
+    <h2 id="document-preview-title"></h2>
+    <div class="preview-actions">
+      <a target="_blank" rel="noopener noreferrer" class="preview-original">새 탭에서 열기 ↗</a>
+      <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+    </div>
+  </div>
+  <iframe title="기획서 PDF 미리보기"></iframe>
+</dialog>
+<script>
+(() => {
+  const dialog = document.querySelector('.document-preview');
+  const frame = dialog.querySelector('iframe');
+  const title = dialog.querySelector('h2');
+  const original = dialog.querySelector('.preview-original');
+  let activeCard;
+  document.querySelectorAll('.portfolio-doc-item[href$=".pdf"]').forEach(card => {
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.querySelector('.portfolio-doc-cta').textContent = 'PDF 미리보기';
+    card.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !dialog.showModal) return;
+      event.preventDefault();
+      activeCard = card;
+      title.textContent = card.querySelector('.portfolio-doc-title').textContent;
+      frame.title = title.textContent + ' PDF 미리보기';
+      original.href = card.href;
+      frame.src = card.href;
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    frame.removeAttribute('src');
+    activeCard?.focus({preventScroll:true});
   });
 })();
 </script></body></html>
